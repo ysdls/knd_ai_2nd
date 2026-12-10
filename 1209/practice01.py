@@ -38,5 +38,27 @@ def make_event(t):
             "점수": score
              }
 
+def generate(n, start):
+    events = []
+    t = start
+    for _ in range(n):
+        t = t + timedelta(minutes=random.randint(3, 20)) #3~20분씩 더하는값
+        events.append(make_event(t))
+    return events
+
+
 os.makedirs("events", exist_ok=True)
 path = os.path.join("events", "sim_"+start.strftime("%Y%m%d") +".csv")
+events = generate(10, start)
+
+with open(path, "w", encoding="utf-8", newline="") as f:
+    writer = csv.DictWriter(f, fieldnames=FIELDS)
+    writer.writeheader()
+    writer.writerows(events)
+
+with open(path, "r", encoding="utf-8") as f:
+    rows = list(csv.DictReader(f))
+
+for r in rows:
+    print(r["발생시각"], r["위치"], r["유형"], r["점수"])
+print("마지막 이벤트: ", rows[-1]["발생시각"])
